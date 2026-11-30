@@ -83,6 +83,18 @@ function runBridge(payload, timeoutMs = 120000) {
 }
 
 const server = http.createServer(async (req, res) => {
+  const origin = req.headers.origin || '';
+  const extensionOrigin = /^chrome-extension:\/\/[a-p]{32}$/.test(origin);
+  if (extensionOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  }
+  if (req.method === 'OPTIONS') {
+    if (!extensionOrigin) return json(res, 403, {error:'Origin izinli değil'});
+    res.writeHead(204); return res.end();
+  }
   if (!auth(req, res)) return;
   const url = new URL(req.url, 'http://localhost');
   try {
@@ -154,6 +166,4 @@ const server = http.createServer(async (req, res) => {
     return json(res, 500, {error:err.message || 'Sunucu hatası'});
   }
 });
-server.listen(PORT, () => console.log('SorsX Lead Finder + OpenLeads: http://localhost:' + PORT));
-
-[executed on device: DESKTOP-EABMJVJ (e3a3e5b1-07e1-4735-80c1-80ecbf10261f)]
+server.listen(PORT, '127.0.0.1', () => console.log('SorsX Lead Finder + OpenLeads: http://localhost:' + PORT));
