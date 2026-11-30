@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "SorsX LinkedIn Lead Capture",
+  "version": "1.0.0",
+  "description": "Kullanıcının açtığı LinkedIn profilindeki görünür bilgileri tek tıkla yerel SorsX listesine aktarır.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["http://127.0.0.1:4177/*"],
+  "action": {"default_title": "SorsX'e aktar", "default_popup": "popup.html"}
+}

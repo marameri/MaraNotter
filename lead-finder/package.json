@@ -1,0 +1,13 @@
+{
+  "name": "sorsx-lead-finder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Türkiye B2B company and public business-contact research workspace",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
