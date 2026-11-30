@@ -52,4 +52,16 @@ Masaüstündeki Start-SorsX.bat dosyasını çalıştırın. Tarayıcı: http://
 
 Kayıtlar data/leads.json içinde yerel olarak saklanır. Üretim ortamı için ayrıca kimlik doğrulama, veritabanı, yedekleme, erişim kontrolleri ve audit log gerekir.
 
-[executed on device: DESKTOP-EABMJVJ (e3a3e5b1-07e1-4735-80c1-80ecbf10261f)]
+## Chrome eklentisi: LinkedIn'den tek profili SorsX'e aktar
+
+Chrome'da `chrome://extensions` açın → Developer mode'u açın → Load unpacked seçin → `chrome-extension` klasörünü gösterin.
+
+Kullanım:
+1. LinkedIn'de tek bir kişi profilini açın.
+2. Profilde iletişim bilgilerini görüntülemek istiyorsanız LinkedIn'in kendi "İletişim bilgileri" penceresini kendiniz açın.
+3. SorsX LinkedIn Lead Capture eklentisine tıklayın; görünen ad, başlık, şirket, profil URL'si ve açık iletişim penceresinde gerçekten görünen e-posta/telefon alanları forma gelir.
+4. Firma alanını kontrol edin/doldurun ve "SorsX müşteri listesine kaydet" seçin.
+
+Eklenti gizli alanları açmaz, oturum verisi/çerez toplamaz, LinkedIn arama sonuçlarını toplu taramaz, arka planda profil gezmez ve otomatik mesaj/bağlantı göndermez. Sadece kullanıcının aktif olarak açtığı tek profil için, kullanıcının tıklamasıyla çalışır. Görünür olmayan e-posta/telefonu üretmez. Şirket alan adı biliniyorsa SorsX içindeki OpenLeads araştırmasıyla şirket web sitesinde yayımlanmış iletişim adresleri ayrıca aranabilir.
+
+Not: LinkedIn'in kullanım koşulları değişebilir; bu manuel aktarımın da platform kuralları ve KVKK/İYS bakımından uygunluğunu şirketinizle kontrol edin. Bu eklenti Wiza'nın ücretli veri tabanının yerine geçmez ve gizli iletişim bilgilerini sağlayamaz.
