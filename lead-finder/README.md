@@ -1,25 +1,29 @@
-# SorsX Lead Finder (MVP)
+# SorsX Lead Finder (MVP 0.2)
 
-MaraNotter reposuna dokunmadan eklenmiş, bağımsız çalışan bir Node.js web modülüdür. Türkiye'de B2B firma keşfi, kaynak bağlantısı kaydı, karar verici/iletişim alanları ve CSV dışa aktarımı için ilk iskeleti sağlar.
+MaraNotter deposundaki `lead-finder/` klasöründe bağımsız çalışan Node.js modülüdür. Ana MaraNotter ses/not uygulamasının kaynak dosyalarına dokunmaz.
 
-## Çalıştırma
+## Kurulum
 
 Node.js 20+ gerekir.
 
 ```bash
 cd lead-finder
 cp .env.example .env
-# .env içindeki anahtarları doldurun
+```
+
+`.env` dosyasını düzenleyin. Ardından ortam değişkenlerini yükleyip başlatın:
+
+**macOS / Linux**
+```bash
 set -a; source .env; set +a
 npm start
 ```
 
-Windows PowerShell:
-
+**Windows PowerShell**
 ```powershell
-Copy-Item .env.example .env
-# .env dosyasını düzenleyin; ardından değişkenleri oturuma yükleyin veya dotenv benzeri
-# bir ortam değişkeni yöneticisi kullanın.
+$env:FIRECRAWL_API_KEY="..."
+$env:HUNTER_API_KEY="..."
+$env:APP_PASSWORD="uzun-rastgele-parola"
 npm start
 ```
 
@@ -27,25 +31,39 @@ Tarayıcı: http://localhost:4177
 
 ## Sağlayıcılar
 
-- **Firecrawl Search**: firma keşfi için `FIRECRAWL_API_KEY` gerekir.
-- **Hunter.io Domain Search**: iş e-postası araştırması için `HUNTER_API_KEY` gerekir. API sunucuda hazırdır; sonraki arayüz adımında domain üzerinden zenginleştirme düğmesi eklenecektir.
-- `APP_PASSWORD`: isteğe bağlı API Bearer koruması. İnternete açık dağıtımda HTTPS, güçlü kimlik doğrulama, rate limit ve kalıcı veritabanı olmadan yayınlamayın.
+- **Firecrawl Search**: şirket araması için `FIRECRAWL_API_KEY` gerekir.
+- **Hunter.io Domain Search**: kurumsal e-posta araştırması için `HUNTER_API_KEY` gerekir.
+- **APP_PASSWORD**: isteğe bağlı API Bearer koruması. Bu basit koruma, internet üzerinde üretim kullanımı için tek başına yeterli değildir.
 
-## Önemli kapsam sınırları
+Anahtarlar sunucu ortamında tutulur; tarayıcıya gönderilmez. Anahtarları GitHub'a commit etmeyin.
 
-- LinkedIn hesabına giriş yapıp tüm üye verilerini çekme, özel profil/iletişim alanlarına erişme veya platform kısıtlarını aşma özelliği yoktur. LinkedIn verileri yalnızca izinli/resmî erişim veya kullanıcı tarafından sağlanan profil URL'leri üzerinden işlenmelidir.
-- Bu sürümde e-posta gönderimi yoktur. Daha sonra SorsX şablonu, onay ekranı, alıcı uygunluğu/opt-out kontrolü ve yetkili e-posta bağlantısı ile ayrı bir aşama olarak eklenecektir.
-- İletişim verileri kişisel veri olabilir. KVKK, İYS ve ilgili pazarlama/iletişim kurallarına uygun hukuki dayanak ve kullanım kontrolü gerekir.
-- Kayıtlar şu anda bellekte tutulur; sunucu yeniden başladığında silinir. Üretimden önce PostgreSQL/Supabase, kullanıcı yetkilendirme, audit log, veri saklama/silme politikası eklenmelidir.
+## Bu sürümde olanlar
+
+- Sektör, şehir, hedef unvan ve serbest ifadeyle şirket arama.
+- Arama sonuçlarını kaynak URL'siyle forma aktarma.
+- Firma, karar verici, LinkedIn profil bağlantısı ve iş iletişim alanlarını elle kaydetme.
+- Domain üzerinden Hunter.io ile kurumsal e-posta bulma.
+- Bulunan e-postayı forma aktarma; sağlayıcının doğrulama etiketini gösterme.
+- Kayıtları yerel JSON dosyasına yazma (`data/leads.json`).
+- Excel'de açılabilen UTF-8 CSV dışa aktarma ve kayıt silme.
 
 ## API
 
 - `GET /api/health`
-- `POST /api/search` body: `{sector, city, role, query, limit}`
-- `POST /api/enrich` body: `{domain}` (Hunter domain search)
+- `POST /api/search` — `{sector, city, role, query, limit}`
+- `POST /api/enrich` — `{domain}`
 - `GET /api/leads`
 - `POST /api/leads`
 - `DELETE /api/leads/:id`
 - `GET /api/export.csv`
 
-Bu, bağımsız modülün ilk MVP temelidir; canlı sağlayıcı anahtarları ve üretim veritabanı kullanıcı tarafından yapılandırılmalıdır.
+## Önemli sınırlar ve sonraki geliştirmeler
+
+- Bu uygulama LinkedIn'in özel alanlarına veya tüm üye verilerine erişmez. LinkedIn profil URL'leri yalnızca izinli/resmî kaynaklar veya kullanıcı tarafından girilen bağlantılar üzerinden kullanılmalıdır. Oturum çerezi, şifre toplama, kısıt aşma veya izinsiz scraping yoktur.
+- Firecrawl araması genel web sonuçları sunar; bu sürümde yapılandırılmış, garantili kişi/karar verici veri tabanı eşleştirmesi bulunmaz. Kişi adları ve görevleri kaynaklardan ayrıca doğrulanmalıdır.
+- Hunter sonuçları sağlayıcının döndürdüğü iş e-postası kayıtlarıdır; teslim edilebilirlik veya iletişim izni garantisi değildir. Doğrulama durumunu aynen değerlendirin.
+- E-posta gönderme özelliği henüz yoktur. İleride SorsX'in verdiği şablonla taslak oluşturulacak; alıcı, içerik ve uygunluk kontrollerinden sonra kullanıcı onayı olmadan gönderim yapılmayacaktır.
+- Kişi iletişim verileri kişisel veri olabilir. KVKK, İYS ve ilgili pazarlama/iletişim mevzuatına uygun hukuki dayanak, aydınlatma, saklama/silme ve ret listesi süreçleri kurulmalıdır.
+- JSON dosyası küçük, tek kullanıcılı yerel deneme içindir. Çok kullanıcılı/üretim ortamından önce PostgreSQL/Supabase, oturum yönetimi, rol tabanlı yetki, audit log, yedekleme, rate limit, HTTPS ve güvenli dağıtım eklenmelidir.
+
+Bu sürüm temel MVP'dir; API anahtarları olmadan gerçek sağlayıcı aramaları çalışmaz. Canlı sağlayıcı anahtarları eklenmeden ve uçtan uca test edilmeden üretime hazır kabul edilmemelidir.
