@@ -1,69 +1,55 @@
-# SorsX Lead Finder (MVP 0.2)
+# SorsX Lead Finder (OpenLeads integration)
 
-MaraNotter deposundaki `lead-finder/` klasöründe bağımsız çalışan Node.js modülüdür. Ana MaraNotter ses/not uygulamasının kaynak dosyalarına dokunmaz.
+MaraNotter deposundaki lead-finder klasöründe bağımsız çalışan yerel Node.js arayüzüdür. Ana MaraNotter uygulamasının kaynak dosyalarına dokunmaz.
 
-## Kurulum
+## Kullanılan açık kaynak motoru
 
-Node.js 20+ gerekir.
+- OpenLeads 5.6.1 — https://github.com/Samyrrrrrr990/openleads
+- Lisans: AGPL-3.0-or-later. OpenLeads ayrı bir yerel Python bileşeni olarak çağrılır. OpenLeads kaynak kodunu kapalı bir ürüne gömmeyin. Şirket içi kullanım ve değiştirilmiş sürümlerin dağıtımı için lisans koşullarını okuyun.
+- Ücretsiz açık kaynaklar: OpenStreetMap / Overpass, Wikidata ve şirketlerin kendi herkese açık web siteleri. Firecrawl, Hunter veya ücretli arama API anahtarı gerekmez.
 
-```bash
-cd lead-finder
-cp .env.example .env
-```
+## Windows kurulumu
 
-`.env` dosyasını düzenleyin. Ardından ortam değişkenlerini yükleyip başlatın:
+Python 3.8+ ve Node.js 20+ gerekir.
 
-**macOS / Linux**
-```bash
-set -a; source .env; set +a
-npm start
-```
+    python -m pip install --user "openleads[all]"
 
-**Windows PowerShell**
-```powershell
-$env:FIRECRAWL_API_KEY="..."
-$env:HUNTER_API_KEY="..."
-$env:APP_PASSWORD="uzun-rastgele-parola"
-npm start
-```
+.env dosyasını oluşturun (örnek dosyayı kopyalayın) ve gerekirse Python yolunu ayarlayın:
 
-Tarayıcı: http://localhost:4177
+    PORT=4177
+    OPENLEADS_PYTHON=C:\Users\<kullanıcı>\AppData\Local\Programs\Python\Python312\python.exe
+    APP_PASSWORD=
 
-## Sağlayıcılar
+Masaüstündeki Start-SorsX.bat dosyasını çalıştırın. Tarayıcı: http://localhost:4177
 
-- **Firecrawl Search**: şirket araması için `FIRECRAWL_API_KEY` gerekir.
-- **Hunter.io Domain Search**: kurumsal e-posta araştırması için `HUNTER_API_KEY` gerekir.
-- **APP_PASSWORD**: isteğe bağlı API Bearer koruması. Bu basit koruma, internet üzerinde üretim kullanımı için tek başına yeterli değildir.
+## Neler yapar?
 
-Anahtarlar sunucu ortamında tutulur; tarayıcıya gönderilmez. Anahtarları GitHub'a commit etmeyin.
-
-## Bu sürümde olanlar
-
-- Sektör, şehir, hedef unvan ve serbest ifadeyle şirket arama.
-- Arama sonuçlarını kaynak URL'siyle forma aktarma.
-- Firma, karar verici, LinkedIn profil bağlantısı ve iş iletişim alanlarını elle kaydetme.
-- Domain üzerinden Hunter.io ile kurumsal e-posta bulma.
-- Bulunan e-postayı forma aktarma; sağlayıcının doğrulama etiketini gösterme.
-- Kayıtları yerel JSON dosyasına yazma (`data/leads.json`).
-- Excel'de açılabilen UTF-8 CSV dışa aktarma ve kayıt silme.
+- Türkiye geneli için Wikidata'da sektör + ülke filtresiyle şirket arar.
+- Şehir bazında OpenStreetMap kayıtlarından işletme, web sitesi ve varsa yayımlanmış telefon/e-posta bilgilerini bulur.
+- Şirket web sitelerinin ekip/yönetim sayfalarında herkese açık kişi ve unvanları arar.
+- Şirket alan adında yayımlanmış e-postaları çıkarır; kişi adı verilirse olası iş e-postasını ayrıca etiketler.
+- Kişi/şirket kayıtlarını yerel JSON dosyasına yazar ve Excel uyumlu CSV dışa aktarır.
+- E-posta göndermez; iletişim taslakları ve gönderim için kullanıcı onayı ayrı bir sonraki aşama olarak kalır.
 
 ## API
 
-- `GET /api/health`
-- `POST /api/search` — `{sector, city, role, query, limit}`
-- `POST /api/enrich` — `{domain}`
-- `GET /api/leads`
-- `POST /api/leads`
-- `DELETE /api/leads/:id`
-- `GET /api/export.csv`
+- GET /api/health
+- POST /api/search — {sector, city, role, query, limit}
+- POST /api/enrich — {domain, person?}
+- GET /api/leads
+- POST /api/leads
+- DELETE /api/leads/:id
+- GET /api/export.csv
 
-## Önemli sınırlar ve sonraki geliştirmeler
+## Sınırlar
 
-- Bu uygulama LinkedIn'in özel alanlarına veya tüm üye verilerine erişmez. LinkedIn profil URL'leri yalnızca izinli/resmî kaynaklar veya kullanıcı tarafından girilen bağlantılar üzerinden kullanılmalıdır. Oturum çerezi, şifre toplama, kısıt aşma veya izinsiz scraping yoktur.
-- Firecrawl araması genel web sonuçları sunar; bu sürümde yapılandırılmış, garantili kişi/karar verici veri tabanı eşleştirmesi bulunmaz. Kişi adları ve görevleri kaynaklardan ayrıca doğrulanmalıdır.
-- Hunter sonuçları sağlayıcının döndürdüğü iş e-postası kayıtlarıdır; teslim edilebilirlik veya iletişim izni garantisi değildir. Doğrulama durumunu aynen değerlendirin.
-- E-posta gönderme özelliği henüz yoktur. İleride SorsX'in verdiği şablonla taslak oluşturulacak; alıcı, içerik ve uygunluk kontrollerinden sonra kullanıcı onayı olmadan gönderim yapılmayacaktır.
-- Kişi iletişim verileri kişisel veri olabilir. KVKK, İYS ve ilgili pazarlama/iletişim mevzuatına uygun hukuki dayanak, aydınlatma, saklama/silme ve ret listesi süreçleri kurulmalıdır.
-- JSON dosyası küçük, tek kullanıcılı yerel deneme içindir. Çok kullanıcılı/üretim ortamından önce PostgreSQL/Supabase, oturum yönetimi, rol tabanlı yetki, audit log, yedekleme, rate limit, HTTPS ve güvenli dağıtım eklenmelidir.
+- Açık kaynaklar ücretsizdir ancak sınırsız veya kesintisiz değildir; Overpass gibi herkese açık servisler yoğunluk nedeniyle yavaşlayabilir veya geçici hata verebilir.
+- Wikidata kapsamı şirketlerin orada kayıtlı olmasına ve sektör/ülke alanlarının doğru işaretlenmesine bağlıdır. OpenStreetMap kapsamı şehir ve işletme kategorisine göre değişir.
+- Her şirkette karar verici, doğrudan e-posta veya LinkedIn URL bulunmaz. Bulunamayan alanlar boş bırakılır; tahmin edilen e-postalar doğrulanmış olarak gösterilmez.
+- LinkedIn'in özel alanlarına, oturum arkasındaki verilere veya tüm üye veritabanına erişim yoktur. Profil bağlantıları yalnızca herkese açık/izinli kaynaklardan alınır.
+- Kişi iletişim verileri kişisel veri olabilir. KVKK, İYS ve ilgili iletişim mevzuatına uygun hukuki dayanak, aydınlatma, saklama/silme ve ret listesi süreçleri gerekir.
+- OpenLeads AGPL-3.0-or-later lisanslıdır. Şirket içi kullanım ve kaynak kodunu dağıtma/servis olarak sunma durumları için lisans metnini inceleyin.
 
-Bu sürüm temel MVP'dir; API anahtarları olmadan gerçek sağlayıcı aramaları çalışmaz. Canlı sağlayıcı anahtarları eklenmeden ve uçtan uca test edilmeden üretime hazır kabul edilmemelidir.
+Kayıtlar data/leads.json içinde yerel olarak saklanır. Üretim ortamı için ayrıca kimlik doğrulama, veritabanı, yedekleme, erişim kontrolleri ve audit log gerekir.
+
+[executed on device: DESKTOP-EABMJVJ (e3a3e5b1-07e1-4735-80c1-80ecbf10261f)]
